@@ -1,0 +1,5 @@
+openai==2.54.0
+gradio==6.34.0
+python-dotenv>=1.0,<2
+jsonschema>=4.23,<5
+tzdata>=2025.1
