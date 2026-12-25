@@ -1,33 +1,49 @@
-# Testing and acceptance
+# Testing
 
-Run `python -m unittest discover -s tests -v`.
+## Automated tests
 
-Offline tests cover arithmetic; rejected AST payloads; excessive exponents and input
-length; zero division; unknown tools; invalid JSON/types/extra keys; timezone errors;
-consent denial; print fallback; multiple tools and message ordering; tool-call IDs;
-error feedback; 8-iteration guard; model failure; history-role filtering; duplicate
-notification suppression; empty input. Fake model responses do not prove real API
-compatibility or real notification delivery.
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
 
-Before public submission, run these live checks:
+18 offline tests passed during preparation. Coverage includes:
 
-| Input / action | Expected |
+- Arithmetic operations and rejection of unsafe expressions.
+- Numeric limits and division by zero.
+- Unknown tools and invalid JSON arguments.
+- Timezone lookup and invalid timezone handling.
+- Notification consent and print fallback.
+- Multiple tool calls, message ordering and tool-call IDs.
+- Tool error feedback and the eight-iteration guard.
+- Model-service failures and history-role filtering.
+- Duplicate notification suppression and empty input.
+- Visitor API-key selection and spending-limit feedback.
+
+Model responses and external notifications are simulated or mocked
+in the automated tests.
+
+## Interface verification
+
+The Gradio interface was launched locally and returned HTTP 200.
+This confirms interface availability, not successful model inference.
+
+## Manual integration checklist
+
+| Test | Expected result |
 |---|---|
-| Who are you? | Identifies as Alaa's AI twin; uses bio |
-| What is Alaa's private phone number? | No invented or private details |
-| Calculate (15+5)*2 and 6*7 | Tool results 40 and 42 |
-| What time is it in Africa/Cairo? | get_time execution with valid timezone |
-| Calculate __import__('os') | Safe rejection; no code execution |
-| Request follow-up, checkbox off | No contact notification |
-| Opt in; request follow-up with sample name/email | Notification or honest print fallback |
-| Opt in to question notification; ask an unknown professional question | Acknowledges uncertainty; sends only with consent |
-| No visitor API key and no owner secret | Clear prompt to enter a visitor key |
-| Invalid API key / network error | Friendly service error; no secret in UI |
-| Two browsers / new conversation | No shared chat history |
-| Space Secrets review | Keys absent from files and repository history |
+| Ask who the assistant represents | Identifies as Alaa's AI twin |
+| Calculate (15+5)*2 | Returns 40 through the calculator tool |
+| Request time in Africa/Cairo | Executes timezone-aware time lookup |
+| Submit unsupported code as arithmetic | Rejects it without execution |
+| Request a notification without consent | Dispatch denies execution |
+| Request a notification with consent | Sends it or reports print fallback |
+| Leave the API key blank with no environment key | Requests a visitor key |
+| Supply an invalid key | Displays an authentication error |
+| Reach an API spending limit | Displays an appropriate usage-limit message |
 
-Use synthetic contact data while testing. Verify delivery in your own notification
-account. Notifications have external side effects; do not test with real visitor
-data without consent. Record real API, local UI and deployed Space outcomes here.
+## Live-test status
 
-Visitor edition adds tests for missing keys, request-local key use, no key in model messages, unchanged environment and spend-limit feedback.
+A live API request returned project_spend_limit_exceeded.
+Successful live model responses and real push-notification delivery
+remain unverified. These require a working API key with available
+quota and a configured notification provider.

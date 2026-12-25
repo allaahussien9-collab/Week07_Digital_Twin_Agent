@@ -1,139 +1,101 @@
----
-title: Alaa Digital Twin
-emoji: 🤖
-colorFrom: blue
-colorTo: purple
-sdk: gradio
-sdk_version: 6.34.0
-app_file: app.py
-python_version: '3.11'
----
+# Digital Twin Agent — Agent Foundations
 
-# Week 7 — Agent Foundations
+**Author:** Dr. Alaa Hussien  
+**Program:** ATHAR Initiative — Generative AI for the Developer  
+**Assignment:** Week 7 — Agent Foundations
 
-A manual Python agent loop for the ATHAR Initiative. The model requests tools;
-Python validates and executes them. No agent framework is used. OpenAI's SDK is
-an API client, not the tool executor. Professional bio is a draft for owner review.
+A Python digital twin application built around a manual agent loop.
+The model requests tool calls; Python validates and executes them.
+No agent orchestration framework is used.
 
-## Run locally (Windows PowerShell)
+## Features
 
-Extract this project and open its folder in VS Code. Run:
+- Manually defined JSON tool schemas and explicit DISPATCH mapping.
+- Current time lookup using IANA timezones.
+- Safe AST-based arithmetic calculator without eval.
+- Multiple tool calls with correct assistant/tool message ordering.
+- Maximum of eight model iterations.
+- Error handling and tool execution logging.
+- Biography-based professional answers.
+- Consent-controlled contact and unanswered-question notifications.
+- Pushover or ntfy.sh support, with a print fallback.
+- Gradio interface with a masked input for the user's API key.
+
+## Requirements
+
+- Python 3.11 or later.
+- An OpenAI API key with model access and available quota.
+- Default model: gpt-4.1-mini.
+
+## Run locally
+
+From the project directory, run these commands separately:
 
 ```powershell
 py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-Copy-Item .env.example .env
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe app.py
 ```
 
-Enter your own key in the masked field in the app. Optionally set `OPENAI_API_KEY` in `.env` for local use. Never paste it into chat, screenshots,
-or a repository. The default model is `gpt-4.1-mini`; change `OPENAI_MODEL` if needed.
-Then run:
+Open the local URL printed in the terminal and enter your API key
+in the masked field.
 
-```powershell
-python -m unittest discover -s tests -v
-python app.py
-```
+Alternatively, copy .env.example to .env and configure
+OPENAI_API_KEY locally. Never commit the populated .env file.
 
-Open the local URL printed by Gradio. If PowerShell blocks activation, use
-`.\.venv\Scripts\python.exe` instead of `python` without activating.
-On macOS/Linux: `python3 -m venv .venv`, `source .venv/bin/activate`, and
-`cp .env.example .env`; remaining commands are the same.
+## Project structure
 
-## Files
-
-| File | Responsibility |
+| File | Purpose |
 |---|---|
-| config.py | Environment configuration, biography and system prompt |
-| tools.py | Four manually defined schemas, bounded AST arithmetic, explicit dispatch, notifications |
-| agent.py | Model calls, history, assistant/tool ordering, error feedback and 8-iteration guard |
-| app.py | ChatInterface, isolated browser chat history and opt-in controls |
-| about_me.md | Short professional context; review before publishing |
-| tests/test_project.py | Offline tests with a fake model and mocked notification delivery |
+| config.py | Configuration, system prompt and biography loading |
+| tools.py | Tool schemas, validation, dispatch and notifications |
+| agent.py | Manual model/tool loop and API error handling |
+| app.py | Gradio interface, API key input and consent controls |
+| about_me.md | Professional biography |
+| tests/ | Automated tool, agent-loop and API-key tests |
+| TESTING.md | Test coverage and integration checklist |
+| .env.example | Configuration template without credentials |
+| .gitignore | Excludes secrets, environments, caches and logs |
 
-## Notifications and privacy
+## Notifications
 
-Set `PUSHOVER_TOKEN` and `PUSHOVER_USER` for Pushover, or set `NTFY_TOPIC`
-(and optionally `NTFY_TOKEN`) for ntfy.sh. No configured provider means print-only
-fallback. Fallback messages can appear in server logs; this is disclosed in the UI.
-The tool returns whether a push was accepted or only printed. No contact database
-is created. Notification providers may retain messages under their own policies.
+Configure either:
 
-Contact and question notifications require separate explicit app checkboxes,
-both off by default. Consent is enforced in dispatch, not merely in the prompt.
-The contact tool also requires the assistant to obtain a follow-up request and
-valid name/email. Ordinary logs redact notification arguments/results; the required
-fallback intentionally prints the consented notification. Question email/phone
-redaction is best effort; it cannot guarantee removal of all personal information.
-Messages and selected chat history are sent to OpenAI. Avoid sensitive data.
-A random ntfy topic is an access capability, not a guarantee of private storage;
-prefer authenticated notification configuration for personal data.
+- PUSHOVER_TOKEN and PUSHOVER_USER for Pushover.
+- NTFY_TOPIC and optionally NTFY_TOKEN for ntfy.sh.
 
-## Safe execution
+Without a configured provider, notifications print to the server
+terminal and are reported as not sent.
 
-Only four explicit DISPATCH entries exist; unknown tools return error strings.
-JSON arguments are validated again in Python, including rejecting extra properties.
-Arithmetic accepts numeric literals, +, -, *, /, //, %, ** and unary +/- only.
-Expression length, AST size, exponent and numeric magnitude are bounded.
-No eval, dynamic imports, filesystem tools or globals lookup are used.
-There is an 8-model-call guard and a 16-tool-call cap per model response.
-The same exact notification call is suppressed within a turn; suppression does
-not persist across turns. Tool arguments/results are untrusted. This educational
-app still needs service-level cost/rate controls for heavy public traffic.
+Separate consent checkboxes control contact and unanswered-question
+notifications. No contact database is maintained.
 
-## GitHub
+## API keys and privacy
 
-Create a repository named `Week07_Digital_Twin_Agent`. Before pushing, review
-`about_me.md`, the tracked file list, and confirm `.env` is excluded:
+The visitor's key is passed to a request-local OpenAI client.
+It is not included in model messages or written to application files.
 
-```powershell
-git init
-git add .
-git status
-git check-ignore .env
-git commit -m "Build manual Digital Twin agent with safe tools and tests"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/Week07_Digital_Twin_Agent.git
-git push -u origin main
-```
+The masked field transmits the key to the application server.
+Use only a trusted installation. API usage is billed to the
+supplied key. Clear the field and close the tab when finished.
 
-Do not replace an existing repository or commit private credentials.
+Messages are processed by OpenAI. Optional notifications are processed
+by the configured provider. Consented print-fallback payloads appear
+in the server terminal. Do not enter sensitive information.
 
-## Hugging Face Spaces
+## Testing
 
-1. Create a new public **Gradio** Space under your account.
-2. Upload project files, including README, requirements, bio and the four modules.
-   Exclude `.env`, `.venv`, caches and private files.
-3. Visitors can supply their own key in the UI; no owner API key is required.
-   Optional owner fallback OPENAI_API_KEY and notification credentials go in Space
-   Secrets only. Set OPENAI_MODEL as a variable if desired.
-4. Wait for the build, inspect logs, and test the checklist in TESTING.md.
-5. Submit `https://huggingface.co/spaces/YOUR_USERNAME/YOUR_SPACE`.
+18 offline automated tests passed during preparation.
+The Gradio interface also returned HTTP 200 in a local smoke test.
 
-The public URL does not exist until deployment succeeds. No live model or push
-notification is verified by the offline unit tests.
+Automated tests use simulated model responses and mocked notifications.
+A live API attempt was blocked by a project spending limit.
+Successful live model responses and real notification delivery
+remain to be verified with valid credentials and available quota.
 
 ## References
 
-- Assignment: Week7_Task.pdf (ITI/ATHAR; primary requirements)
+- ATHAR Week 7 Task — Agent Foundations.
 - https://developers.openai.com/api/docs/guides/function-calling
 - https://www.gradio.app/docs/gradio/chatinterface
-- https://huggingface.co/docs/hub/spaces-config-reference
-
-## Visitor API key edition
-
-No owner key is bundled. Visitors enter a key in a masked textbox. The key is sent
-to the hosting server, used by a request-local OpenAI client and is never put in
-model messages, environment variables or application files. Do not use an untrusted
-host. Clear the field and close the tab afterwards. Chat saving, flagging and
-Gradio analytics are disabled. Masking does not make this a browser-only integration.
-API visibility is not authentication or abuse protection.
-
-Optional owner-funded fallback keys go in Space Secrets, never in code. This makes
-owner-funded calls available to public visitors. Leave it unset for visitor-only use.
-The available owner's key reached its project spend limit, so real model responses
-remain unverified. Offline tests use a fake model. No public URL exists until deployed.
-
-Review about_me.md before publishing. For hosting, check current account eligibility
-on the Space creation page; do not assume a paid plan is required or free hosting
-is available until checking your account.
